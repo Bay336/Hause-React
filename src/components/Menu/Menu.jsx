@@ -1,38 +1,29 @@
-import { NavLink } from 'react-router-dom'
-import './Menu.scss'
+import { NavLink } from 'react-router-dom';
+import { MAIN_MENU_ITEMS } from '../../data/navigationData';
+import './Menu.scss';
 
-const Menu = () => {
-
-
-  const menuItems = [
-    { label: 'Главная', href: '/' },
-    { label: 'Каталог домов', href: '/catalog' },
-    { label: 'Строительство', href: '/construction' },
-    { label: 'О Компании', href: '/about' },
-    { label: 'Контакты', href: '/contacts' },
-  ]
-
+const Menu = ({ onItemClick }) => {
   return (
-  
-    <nav className="nav">
+    <nav className="nav" aria-label="Основная навигация">
       <ul className="nav__list">
-        {menuItems.map((item, index) => (
-          <li className="nav__item" key={index}>
-              <NavLink 
-                className={({ isActive }) => 
+        {MAIN_MENU_ITEMS.map(({ label, href }) => (
+          <li className="nav__item" key={href}>
+            <NavLink
+              to={href}
+              end={href === '/'}
+              onClick={onItemClick}
+              className={({ isActive }) =>
                 isActive ? 'nav__link nav__link--active' : 'nav__link'
-               } 
-               to={item.href}
-                 // Добавляем end только для главной, чтобы избежать ложного совпадения путей
-               end={item.href === '/'} 
-              >
-               {item.label}
-              </NavLink>
+              }
+            >
+              {label}
+            </NavLink>
           </li>
         ))}
       </ul>
     </nav>
-  )
-}
+  );
+};
 
-export default Menu
+export default Menu;
+

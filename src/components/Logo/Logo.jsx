@@ -1,27 +1,27 @@
-import './Logo.scss'
-import clsx from 'clsx'
+import { Link } from 'react-router-dom';
+import clsx from 'clsx';
+import './Logo.scss';
 
-
-const Logo = (props) => {
-  const {
-    className,
-    title='ДомСтой', 
-    //loading = 'lazy'
-  } = props
-
-
+const Logo = ({
+  className,
+  shortTitle = 'ДС',
+  title = 'ДомСтрой',
+  onClick,
+}) => {
   return (
-      <a
+    <Link
+      to="/"
       className={clsx('logo', className)}
-      href="/"
       title={title}
-      aria-label={title}
+      aria-label={`${title} — на главную`}
+      onClick={onClick}
     >
-      <span className="logo__span">ДС</span>
-      <p className="logo__p">{title}</p>
-    </a>
+      <span className="logo__span" aria-hidden="true">
+        {shortTitle}
+      </span>
+      <span className="logo__p">{title}</span>
+    </Link>
+  );
+};
 
-
-  )
-}
-export default Logo
+export default Logo;

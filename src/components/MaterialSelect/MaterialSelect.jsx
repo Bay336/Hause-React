@@ -1,40 +1,62 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import './MaterialSelect.scss';
 
-export const MaterialSelect = ({ materials = [], selectedId, onChange }) => {
+export const MaterialSelect = ({
+  id = 'wall-material',
+  materials = [],
+  selectedId,
+  onChange,
+  placeholder = 'Выберите материал',
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const selectRef = useRef(null);
 
   const selectedItem =
     materials.find((m) => m.id === selectedId) || materials.at(0);
 
-  // Закрытие списка при клике вне элемента
+  // Вешаем глобальные слушатели только пока выпадающий список открыт
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleClickOutside = (e) => {
       if (selectRef.current && !selectRef.current.contains(e.target)) {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
-  const handleSelect = (id) => {
-    onChange(id);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const handleSelect = (itemId) => {
+    onChange(itemId);
     setIsOpen(false);
   };
 
   return (
     <div className="custom-select" ref={selectRef}>
       <button
+        id={id}
         type="button"
         className={`custom-select__trigger ${
           isOpen ? 'custom-select__trigger--open' : ''
         }`}
         onClick={() => setIsOpen((prev) => !prev)}
+        aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span>{selectedItem?.label || 'Выберите материал'}</span>
+        <span>{selectedItem?.label || placeholder}</span>
         <span className="custom-select__arrow" aria-hidden="true">
           ⌄
         </span>
@@ -63,3 +85,5 @@ export const MaterialSelect = ({ materials = [], selectedId, onChange }) => {
     </div>
   );
 };
+
+export default MaterialSelect;

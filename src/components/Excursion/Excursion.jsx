@@ -1,29 +1,29 @@
-import { Link } from 'react-router-dom'
-import Button from '../Button/Button';
-import './Excursion.scss'
-
+import { Link } from 'react-router-dom';
+import { EXCURSION_DATA } from '../../data/homeData';
+import './Excursion.scss';
 
 const Excursion = () => {
-  return (  
-     <section className='excursion'>
+  const { title, subtitle, buttonText, buttonLink, prefillMessage } = EXCURSION_DATA;
+
+  return (
+    <section className="excursion">
       <div className="excursion__content container">
         <div className="excursion__content-wrapper">
-          <h2>Приезжайте на экскурсию по готовым домам</h2>
-          <p className='excursion__subtitle'>Покажем 5 построенных домов, расскажем про материалы и честно посчитаем смету под ваш участок. Это бесплатно и ни к чему не обязывает.
-          </p>
+          <h2>{title}</h2>
+          <p className="excursion__subtitle">{subtitle}</p>
         </div>
-      
-        <Button className='excursion__btn button'>
-            <Link to='./contacts'>
-             <span>Записаться на экскурсию</span>
-             <span className='btn-arrow'> →</span>
-             </Link>
-        </Button >
-      </div>
-       
-     </section>
 
+        <Link
+          to={buttonLink}
+          state={{ prefillMessage }}
+          className="excursion__btn button"
+        >
+          <span>{buttonText}</span>
+          <span className="btn-arrow" aria-hidden="true"> →</span>
+        </Link>
+      </div>
+    </section>
   );
-}
- 
+};
+
 export default Excursion;

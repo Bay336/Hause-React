@@ -1,74 +1,54 @@
-
-import { Link } from 'react-router-dom'
-import Button from '../../components/Button/Button'
-import Header from '../../components/Header/Header'
-import Features from '../../components/Features/Features'
-import Projects from '../../components/Projects/Projects'
-import BuildingHouse from '../../components/BuildingHouse/BuildingHouse'
-import Excursion from '../../components/Excursion/Excursion'
-
-import './Home.scss'
-import Footer from '../../components/Footer/Footer'
-
-
-
+import Button from '../../components/Button/Button'; // проверьте путь до компонента
+import Features from '../../components/Features/Features';
+import Projects from '../../components/Projects/Projects';
+import BuildingHouse from '../../components/BuildingHouse/BuildingHouse';
+import Excursion from '../../components/Excursion/Excursion';
+import { HERO_DATA } from '../../data/homeData';
+import './Home.scss';
 
 const Home = () => {
+  const { badge, title, description, actions, benefits } = HERO_DATA;
+
   return (
     <>
-      <Header />
-         {/*2. ГЛАВНЫЙ ЭКРАН (HERO SECTION) -->*/}
-        <section className='home'>
-          <div className='container'>
-             <div className="home__wrapper">
-               <div className='home__wrapper-discript'>Строим с 2009 года · 480+ сданных домов</div>
-               <h1>Строим дома, в которые хочется возвращаться</h1>
-               <p>Каркасные, из бруса, газобетона  и кирпича — под ключ за 2,5–7 месяцев. Фиксированная  
-                 смета, сроки в  договоре и гарантия 10 лет.
-               </p>
-               <div className='home__wrapper-buttons'>
-                <Button className='home__wrapper-btn button button--transparent '>
-                  <Link to='./catalog'>
-                   <span>Выбрать проект дома</span>
-                   <span className='btn-arrow'> →</span>
-                   </Link>
-                </Button >
-                <Button className='home__wrapper-btn button button--transparent'>
-                  <Link to='./contacts'>
-                    <span>Получить консультацию</span>
-                    <span className='btn-arrow'> →</span>
-                  </Link>
+      <section className="home">
+        <div className="container">
+          <div className="home__wrapper">
+            <p className="home__wrapper-descript">{badge}</p>
+            <h1>{title}</h1>
+            <p>{description}</p>
+            
+            <div className="home__wrapper-buttons">
+              {actions.map(({ to, label }) => (
+                <Button
+                  key={to}
+                  to={to}
+                  className="home__wrapper-btn button--transparent"
+                >
+                  <span>{label}</span>
+                  <span className="btn-arrow" aria-hidden="true"> →</span>
                 </Button>
-               </div>
+              ))}
+            </div>
 
-               <ul className='home__wrapper-list'>
-                    <li>✓ От 5,4 млн ₽ под ключ</li>
-                    <li>✓ Ипотека и маткапитал</li>
-                    <li>✓ Участки в подарок к проекту*</li>
-               </ul>
-
-             </div>
-              
+            <ul className="home__wrapper-list">
+              {benefits.map((benefit) => (
+                <li key={benefit}>✓ {benefit}</li>
+              ))}
+            </ul>
           </div>
-        </section>
-
-         {/* 3. БЛОК ПРЕИМУЩЕСТВ -->*/}
-         <Features />
-
-        {/* 4. ПОПУЛЯРНЫЕ ПРОЕКТЫ -->*/}
-         <Projects />
-
-       {/* / 5. КАК МЫ СТРОИМ */}
-        <BuildingHouse />
-
-        {/* 6. ПРИЗЫВ К ДЕЙСТВИЮ (CTA) */}
-        <Excursion />
-
-      {/* 7. ПОДВАЛ САЙТА (FOOTER) */}
-        <Footer />
+        </div>
+      </section>
+      <Features />
+      <Projects />
+      <BuildingHouse />
+      <Excursion />
     </>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;
+
+
+
 

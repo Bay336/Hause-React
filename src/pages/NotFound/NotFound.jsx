@@ -1,15 +1,36 @@
-import { Link } from 'react-router-dom'; // <-- ОБЯЗАТЕЛЬНЫЙ ИМПОРТ
+import { Link } from 'react-router-dom';
+import { NOT_FOUND_DATA } from '../../data/notFoundData';
+import './NotFound.scss';
 
 const NotFound = () => {
-  return (
-    <div className="not-found" style={{ textAlign: 'center', padding: '50px 20px' }}>
-      <h1>404</h1>
-      <p>Ой! Страница, которую вы ищете, не существует.</p>
-      <Link to="/" style={{ color: '#007bff', textDecoration: 'underline' }}>
-        Вернуться на главную
-      </Link>
-    </div>
+  const { code, title, description, actions } = NOT_FOUND_DATA;
 
-  )
-}
-export default NotFound
+  return (
+    <section className="not-found">
+      <div className="not-found__container container">
+        <span className="not-found__code" aria-hidden="true">
+          {code}
+        </span>
+        <h1 className="not-found__title">{title}</h1>
+        <p className="not-found__description">{description}</p>
+
+        <div className="not-found__actions">
+          {actions.map(({ to, label, variant }) => (
+            <Link
+              key={to}
+              to={to}
+              className={`button ${
+                variant === 'transparent' ? 'button--transparent' : 'btn--primary'
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default NotFound;
+

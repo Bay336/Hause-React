@@ -1,32 +1,56 @@
-import { useState, useEffect } from 'react';
-import { ThemeContext } from './theme-context'; // Импортируем созданный контекст
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { ThemeContext } from './theme-context';
+
+const THEME_STORAGE_KEY = 'theme';
+const THEMES = {
+  DARK: 'dark',
+  LIGHT: 'light',
+};
+
+const getInitialTheme = () => {
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === THEMES.DARK) return true;
+    if (savedTheme === THEMES.LIGHT) return false;
+  } catch {
+    // Игнорируем ошибку, если localStorage заблокирован настройками браузера
+  }
+
+  // Если пользователь не выбирал тему ранее — подстраиваемся под настройки ОС
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+};
 
 export const ThemeProvider = ({ children }) => {
-  // Инициализируем состояние: сначала проверяем localStorage
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem('theme');
-    return savedTheme === 'dark';
-  });
+  const [isDarkMode, setIsDarkMode] = useState(getInitialTheme);
 
-  // Эффект следит за изменением состояния и синхронизирует класс у body и localStorage
   useEffect(() => {
-    if (isDarkMode) {
-      document.body.classList.add('dark-theme');
-      document.body.classList.remove('light-theme');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.body.classList.add('light-theme');
-      document.body.classList.remove('dark-theme');
-      localStorage.setItem('theme', 'light');
+    const currentTheme = isDarkMode ? THEMES.DARK : THEMES.LIGHT;
+    const oppositeTheme = isDarkMode ? THEMES.LIGHT : THEMES.DARK;
+
+    document.body.classList.add(`${currentTheme}-theme`);
+    document.body.classList.remove(`${oppositeTheme}-theme`);
+    document.documentElement.style.colorScheme = currentTheme;
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+    } catch {
+      // Игнорируем ошибку записи
     }
   }, [isDarkMode]);
 
-  // Функция для переключения
-  const toggleTheme = () => setIsDarkMode(prev => !prev);
+  const toggleTheme = useCallback(() => {
+    setIsDarkMode((prev) => !prev);
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({ isDarkMode, toggleTheme }),
+    [isDarkMode, toggleTheme]
+  );
 
   return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );
 };
+

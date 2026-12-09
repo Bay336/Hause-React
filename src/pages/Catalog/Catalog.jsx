@@ -1,95 +1,97 @@
-import React, { useState, useMemo } from 'react';
-import siteData from '../../siteData.jsx';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { PROJECTS_DATA } from '../../data/projectsData';
 import Filter from '../../components/Filter/Filter';
-import Footer from '../../components/Footer/Footer';
-import Header from '../../components/Header/Header';
-import './Catalog.scss';
 import CardsHome from '../../components/CardHome/CardsHome';
+import {
+  DEFAULT_FILTERS,
+  AREA_FILTER_PREDICATES,
+  CATALOG_PAGE_DATA,
+} from '../../data/catalogData';
+import './Catalog.scss';
 
-  // Исправлено: обращаемся к siteData.projectsData и проверяем, что это массив
-  const projectsList = Array.isArray(siteData?.projectsData)
-    ? siteData.projectsData : [];
-
+const projectsList = Array.isArray(PROJECTS_DATA) ? PROJECTS_DATA : [];
 
 const Catalog = () => {
+  const { header, emptyState, customProject, itemsLimit } = CATALOG_PAGE_DATA;
 
-
-
-  const [selectedMaterial, setSelectedMaterial] = useState('all');
-  const [selectedArea, setSelectedArea] = useState('all');
-
+  const [selectedMaterial, setSelectedMaterial] = useState(DEFAULT_FILTERS.material);
+  const [selectedArea, setSelectedArea] = useState(DEFAULT_FILTERS.area);
 
   const filteredProjects = useMemo(() => {
+    const checkArea = AREA_FILTER_PREDICATES[selectedArea] || AREA_FILTER_PREDICATES.all;
+
     return projectsList.filter((project) => {
-      const projectMat = project.material || project.tech;
-const matchesMaterial =
-  selectedMaterial === 'all' || projectMat === selectedMaterial;
+      const projectMaterial = project.material || project.tech;
+      const matchesMaterial =
+        selectedMaterial === DEFAULT_FILTERS.material || projectMaterial === selectedMaterial;
 
-      // Приводим '120 м²' и 210 к единому числу для фильтрации
       const numericArea = parseFloat(project.area);
-
-      let matchesArea = true;
-      if (selectedArea === 'under-100') matchesArea = numericArea < 100;
-      else if (selectedArea === '100-150') matchesArea = numericArea >= 100 && numericArea <= 150;
-      else if (selectedArea === '150-200') matchesArea = numericArea > 150 && numericArea <= 200;
-      else if (selectedArea === 'over-200') matchesArea = numericArea > 200;
+      const matchesArea = !Number.isNaN(numericArea) && checkArea(numericArea);
 
       return matchesMaterial && matchesArea;
     });
   }, [selectedMaterial, selectedArea]);
 
+  const handleResetFilters = () => {
+    setSelectedMaterial(DEFAULT_FILTERS.material);
+    setSelectedArea(DEFAULT_FILTERS.area);
+  };
+
   return (
     <div className="catalog">
-      <Header />
-
-      {/* Шапка */}
       <section className="catalog__header">
         <div className="container">
-          <h1>Каталог домов</h1>
-          <p className="catalog-header__subtitle">
-            Все проекты строим под ключ с фиксированной сметой. Каждый проект можно изменить под ваш участок — бесплатно.
-          </p>
+          <h1>{header.title}</h1>
+          <p className="catalog-header__subtitle">{header.subtitle}</p>
         </div>
       </section>
 
-      {/* передаем все нужные пропсы в компонент Filtr */}
-        <Filter
-          selectedMaterial={selectedMaterial}
-          setSelectedMaterial={setSelectedMaterial}
-          selectedArea={selectedArea}
-          setSelectedArea={setSelectedArea}
-          totalCount={filteredProjects.length}
-        />
-       <hr className="catalog__divider" />
+      <Filter
+        selectedMaterial={selectedMaterial}
+        setSelectedMaterial={setSelectedMaterial}
+        selectedArea={selectedArea}
+        setSelectedArea={setSelectedArea}
+        totalCount={filteredProjects.length}
+      />
 
-        {/* Сетка проектов (Карточки) */}
-        <div className="catalog__content container">
-          <CardsHome items={filteredProjects} limit={6} isCatalog={true} />
-        </div>
-        
+      <hr className="catalog__divider" />
 
-        {/* Баннер индивидуального проекта */}
-        <section className="custom-project ">
-          <div className="container">
-            <div className="custom-project__box">
-              <h3 className="custom-project__title">Не нашли подходящий проект?</h3>
-              <p className="custom-project__text">
-                Спроектируем дом с нуля под ваш участок и бюджет. Эскизный проект — бесплатно при заключении договора.
-              </p>
-             <Link
-               to="/contacts"
-               className="button btn--primary btn--large"
-             >
-               Обсудить свой проект
-             </Link>
-            </div>
+      <div className="catalog__content container">
+        {filteredProjects.length > 0 ? (
+          <CardsHome items={filteredProjects} limit={itemsLimit} isCatalog={true} />
+        ) : (
+          <div className="catalog__empty">
+            <p>{emptyState.title}</p>
+            <button
+              type="button"
+              className="button btn--primary"
+              onClick={handleResetFilters}
+            >
+              {emptyState.buttonText}
+            </button>
           </div>
-        </section>
+        )}
+      </div>
 
-      <Footer />
+      <section className="custom-project">
+        <div className="container">
+          <div className="custom-project__box">
+            <h3 className="custom-project__title">{customProject.title}</h3>
+            <p className="custom-project__text">{customProject.text}</p>
+            <Link
+              to={customProject.buttonLink}
+              state={{ prefillMessage: customProject.prefillMessage }}
+              className="button btn--primary btn--large"
+            >
+              {customProject.buttonText}
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
 
 export default Catalog;
+

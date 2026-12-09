@@ -1,0 +1,41 @@
+.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: 60px 20px;
+  text-align: center;
+
+  &__container {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  &__code {
+    display: block;
+    font-size: clamp(72px, 12vw, 120px);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 16px;
+    color: var(--color-accent);
+    opacity: 0.5;
+    user-select: none;
+  }
+
+  &__title {
+    margin-bottom: 12px;
+  }
+
+  &__description {
+    margin-bottom: 32px;
+    opacity: 0.8;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    color: var(--color-title);
+  }
+}
